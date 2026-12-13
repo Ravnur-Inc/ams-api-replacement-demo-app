@@ -24,11 +24,10 @@ async function onFileSelected() {
   const assetName = `asset-${Date.now()}`;
   const asset = await createAsset(assetName, token);
   
-  // Get the container name from the asset. Example name: asset-841fdeee-13c0-4c55-2bcb-08dddaef909e
-  const containerName = asset.properties.container;
+  if (!asset) return;
 
-  // Step 3: Upload the file to the container
-  await uploadBlob(file, containerName);
+  // Step 3: Upload the file into the asset's container, using a SAS URL that RMS issues
+  await uploadBlob(file, assetName, token);
 
   // Step 4: Create a transform
   const transformName = `transform-${Date.now()}`;

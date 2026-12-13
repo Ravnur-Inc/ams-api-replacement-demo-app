@@ -10,13 +10,12 @@ import { log } from "../utils";
 const VALID_TOKEN = /^[A-Za-z0-9._~+\/=-]+$/;
 
 /**
- * Gets an authentication token
+ * Gets an authentication token.
+ * The browser asks the local dev server, which exchanges the RMS API key for a JWT.
  * @returns {Promise<string|null>} The authentication token, or null when authentication failed
  */
 export default async function getToken() {
   const apiEndpoint = import.meta.env.VITE_RAVNUR_API_ENDPOINT;
-  const subscriptionId = import.meta.env.VITE_AZURE_SUBSCRIPTION_ID;
-  const apiKey = import.meta.env.VITE_RAVNUR_API_KEY;
 
   const url = `${apiEndpoint}auth/token`;
 
@@ -26,7 +25,9 @@ export default async function getToken() {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ subscriptionId, apiKey })
+      // The API key never reaches the browser: the Vite dev server adds the subscription ID and
+      // API key to this request server-side (see vite.config.js).
+      body: JSON.stringify({})
     });
 
     const body = (await response.text()).trim();

@@ -4,7 +4,6 @@ const { setLogLevel } = require("@azure/logger");
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const fs = require('fs');
-const fetch = require('node-fetch');
 const RmsApiKeyCredentials = require('./RmsApiKeyCredentials');
 
 // Uncomment the line below to enable verbose logging if needed
@@ -222,7 +221,7 @@ class VodProvider {
         if (!response.ok) {
           throw new Error(`Failed to download file: ${response.statusText}`);
         }
-        const buffer = await response.buffer();
+        const buffer = Buffer.from(await response.arrayBuffer());
         fs.writeFileSync(path, buffer);
         console.log(`File downloaded and saved to ${path}`);
 
