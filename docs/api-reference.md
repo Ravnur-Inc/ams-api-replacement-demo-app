@@ -35,7 +35,7 @@ The v1 API follows the Azure Media Services v3 REST API, version `2022-08-01`, o
 - **Host:** your RMS API endpoint instead of `management.azure.com`.
 - **Live ingest:** SRT and RTSP in addition to RTMP, with SRT settings in the live event's tags.
 - **Live captions:** a `transcriptions` entry on the live event produces a WebVTT track.
-- **Long-running operations:** live event start and stop return `202 Accepted` and follow the standard [Azure asynchronous operation contract](https://learn.microsoft.com/azure/azure-resource-manager/management/async-operations). The Azure SDKs handle this; the [REST sample](../rest-api-demo#long-running-operations) shows how to do it by hand.
+- **Long-running operations:** live event start and stop return `202 Accepted` and follow the standard [Azure asynchronous operation contract](https://learn.microsoft.com/azure/azure-resource-manager/management/async-operations). The Azure SDKs handle this; the [REST sample](../rest-api-demo/README.md#long-running-operations) shows how to do it by hand.
 
 ## Errors
 

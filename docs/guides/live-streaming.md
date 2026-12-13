@@ -36,7 +36,7 @@ The v1 live API follows the Azure Media Services live events model: create a liv
 
 Things to know:
 
-- **Start time.** Starting an event can take up to about five minutes when no live node is running yet, and longer with captions. Start and stop are long-running operations: the Azure SDKs wait for them with `WaitUntil.Completed`; with plain REST, poll the operation as the [REST sample](../../rest-api-demo#long-running-operations) does.
+- **Start time.** Starting an event can take up to about five minutes when no live node is running yet, and longer with captions. Start and stop are long-running operations: the Azure SDKs wait for them with `WaitUntil.Completed`; with plain REST, poll the operation as the [REST sample](../../rest-api-demo/README.md#long-running-operations) does.
 - **Ingest URL and key.** Read them from the live event's `input` after it starts: `input.endpoints[0].url` and `input.accessToken`.
 - **SRT.** The Azure SDK has no SRT fields, so RMS returns the SRT settings in the live event's tags: `IngestOptions.SrtStreamId`, `IngestOptions.SrtPassphrase`, `IngestOptions.SrtLatency` and `IngestOptions.SrtMaxBW`. Build the caller URL as `{ingest endpoint}?streamid={SrtStreamId}&passphrase={SrtPassphrase}&mode=caller&latency={SrtLatency}&pbkeylen=16&encrypt=1&maxbw={SrtMaxBW}`.
 - **Captions.** Add a transcription with the language code (for example `en-US`) when you create the live event. Changing it later requires updating the stopped event.
