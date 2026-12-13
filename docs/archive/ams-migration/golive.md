@@ -1,30 +1,33 @@
+> [!WARNING]
+> **Archived.** This guide describes moving a live Azure Media Services account to RMS in 2024. AMS was retired on 30 June 2024 and its accounts have been deleted, so the AMS-side steps no longer work. For current guidance see [Coming from AMS](../../coming-from-ams.md).
+
 # Post-migration checklist
 
-On this page, you can find the migration checklist explaining what has been prepared by following the [Complete Migration Guide to RMS](/docs/app-migration.md). You will also get some insights on the recommended go-live approaches.
+On this page, you can find the migration checklist explaining what has been prepared by following the [Complete Migration Guide to RMS](app-migration.md). You will also get some insights on the recommended go-live approaches.
 
 
 ### **Migration checklist**
 
 The Azure Media Services (AMS) storage accounts are registered in the RMS system by following this step:
 
-1.  [Register Your AMS Storage Account(s) in RMS](/docs/custom-storage.md) ✅
+1.  [Register Your AMS Storage Account(s) in RMS](../../guides/storage-accounts.md) ✅
     
 
 All RMS compatibility code changes are done:
 
-2.  [Connect your application to RMS](/docs/app-migration.md#migrate-your-application) ✅
+2.  [Connect your application to RMS](app-migration.md#2-migrate-your-application) ✅
     
-3.  [Replace Azure Media Player with Another Player](/docs/app-migration.md#replace-azure-media-player-with-another-player) ✅  
+3.  [Replace Azure Media Player with Another Player](app-migration.md#3-replace-azure-media-player-with-another-player) ✅  
     
 
 The AMS metadata is migrated to the RMS system by following this step:
 
-4.  [AMS Account Data Migration to RMS](/docs/data-migration.md) ✅
+4.  [AMS Account Data Migration to RMS](data-migration.md) ✅
     
 
 The Content Delivery Network (CDN) is configured for the RMS endpoint once you are done with:
 
-5.  [Update CDN configuration](/docs/app-migration.md#update-cdn-configuration) ✅
+5.  [Update CDN configuration](app-migration.md#5-update-cdn-configuration) ✅
     
 ---
 
@@ -43,7 +46,7 @@ For additional context, you may refer to the instructions:
 
 [HLS Proxy service for AES encrypted HLS stream for RMS](https://github.com/Ravnur-Inc/hls-proxy-aes-service)
 
-*   **DRM configurations to protect your media content across different platforms and devices.** Navigate to “[How to configure and test the DRM feature](/docs/drm-user-guide.md)” to learn more.
+*   **DRM configurations to protect your media content across different platforms and devices.** Navigate to “[How to configure and test the DRM feature](../../guides/content-protection.md)” to learn more.
     
 *   **Encrypted AMS V2 assets decryption**
     
@@ -68,7 +71,7 @@ At this point, you've confirmed that your application operates properly with RMS
 *   **Modify the application to use RMS credentials**
     
 
-Ensure that the application can perform its tasks with RMS after the previous [User-Side Compatibility Configuration](t#User-Side-Compatibility-Configuration) is completed.
+Ensure that the application can perform its tasks with RMS after the previous [User-Side Compatibility Configuration](#user-side-compatibility-configuration) is completed.
 
 *   Optional - **Sync latest AMS changes:**
     
@@ -76,12 +79,12 @@ Ensure that the application can perform its tasks with RMS after the previous [U
 > [!NOTE]
 > If no videos/data were updated since the AMS metadata migration (the service was on freeze), there is no need for this step.
 
-1.  Access the migration panel in the [RMS Console](/docs/how-to-get-credentials.md) and press the “Data migration" button.
+1.  Access the migration panel in the [RMS Console](../../getting-started.md) and press the “Data migration" button.
     
 2.  Press the "Sync Latest Changes" button to migrate recent changes made since the previous migration run.
     
 
-![screenshot](img/rms-console.png)
+![screenshot](../../img/rms-console.png)
 
  It triggers the migration process to synchronize any new items from the source Azure Media Services (AMS) account since the previous migration run. This ensures that any additions made to the source AMS account after the last migration are captured and migrated to the destination RMS account.
 

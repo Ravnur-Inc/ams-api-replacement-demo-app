@@ -1,188 +1,83 @@
-### Configure and run the RMS API Demo Application for the Azure.Resource.Manager.Media SDK
+# VOD sample for .NET (Azure.ResourceManager.Media)
 
-1. Open a command prompt in your working directory
-2. Clone the repo: ```git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git```
-3. Go to app folder ```cd ams-api-replacement-demo-app/sdk-azure-resource-manager-demo```
-4. Get your RMS instance credentials using [these instructions](../docs/how-to-get-credentials.md)
-5. To configure the RMS connection, set the following environment variables (if you use the Ravnur-hosted RMS POC instance, contact us to get those credentials):
+This console app uploads a video to RMS, encodes it, and prints streaming URLs, using the `Azure.ResourceManager.Media` SDK. It is the recommended starting point for .NET.
 
-    ```console
-    set Ravnur__SubscriptionId=<RMS account subscription ID>
-    set Ravnur__ResourceGroupName=<RMS account resource group name>
-    set Ravnur__MediaServicesAccountName=<RMS account name>
-    set Ravnur__ApiEndpoint=<RMS instance API endpoint>
-    set Ravnur__ApiKey=<RMS instance API key>
-    ```
+It runs these steps:
 
-    For Linux/Mac use the "export" command. If it is more convenient for you, you can set the corresponding settings in the appsettings.json file. If you prefer using your IDE, then the launchSettings.json file will be more convenient for you.
-6. Build and run the application:
+1. Creates a transform with three H.264 layers (720p, 540p, 360p), 128 kbps AAC audio and JPG thumbnails
+2. Creates an input asset and uploads your file, or uses an HTTPS URL as the job input
+3. Creates an output asset and submits an encoding job, then waits for it to finish
+4. Creates two streaming locators: clear HLS/DASH with downloads, and AES-128 encrypted HLS
+5. Prints the streaming URLs and a playback token for the encrypted stream
 
-    ```console
-    dotnet build
-    dotnet run
-    ```
+## Requirements
 
-    If you start the application without any command line arguments, it will encode the default video included in the package using the configured RMS instance. However, you probably will want to upload and encode your own videos, so you can specify the video file to encode as a command line argument:
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
 
-    ```console
-    dotnet run rms <local path or URL of a video/audio file>
-    ```
-    If you're uploading from your local machine, a very large file may trigger a timeout after 100 seconds. This is caused by the testing app, not RMS. Using a URL transfers files faster.
+## Run it
 
-    If for some reason you need test videos, this link has several: https://gist.github.com/jsturgis/3b19447b304616f18657<br>
-    The app creates a simple custom transform that generates: 3 video qualities, 1 audio quality, and several thumbnail images.<br>
-    Then it applies to your video and make two streaming locators:
-   1 - unencrypted HLS/DASH streaming locator with downloads enabled,
-   2 - AES-128 encrypted HLS streaming locator.
+1. Clone the repo and open this folder:
 
-8. The output of the program will look like this:
-    ![image](../docs/img/demo-app-console-screentshot.png)
-> [!NOTE]
-> A job can stay in the Queued state for two or three minutes. The Ravnur-hosted RMS instance used for testing is shared, so potentially it can take even longer if all VMs in the pool are occupied. The encoding pool size is configurable, so if you need to support 20 concurrent encoding jobs, for example, you can set the pool size to meet your needs.
-8. Grab a streaming URL and test the playback in a player:
-    https://hlsjs.video-dev.org/demo/ - for HLS
-    https://reference.dashif.org/dash.js/latest/samples/dash-if-reference-player/index.html - for DASH<br>
-    https://strmsdemo.z13.web.core.windows.net/ - Ravnur Media Player (HLS) with an option for AES-128 encryption
+   ```console
+   git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
+   cd ams-api-replacement-demo-app/sdk-azure-resource-manager-demo
+   ```
 
-> [!NOTE]
-> The RMS streaming URLs will not work with the Azure Media Player. It, too, is being retired, and we can't say we're sad to see it go. You will need to replace the AMP with a new player, and ideally, you should test the streaming locator with your player of choice.<br>
-9. You can test to ensure that it works with your existing AMS account. To do that login to Azure and set environment variables:
+2. Set your connection values. User secrets keep them out of source control:
 
-    ```console
-    az login
+   ```console
+   dotnet user-secrets set "Ravnur:SubscriptionId" "<subscription ID>"
+   dotnet user-secrets set "Ravnur:ResourceGroupName" "<resource group name>"
+   dotnet user-secrets set "Ravnur:MediaServicesAccountName" "<account name>"
+   dotnet user-secrets set "Ravnur:ApiEndpoint" "<API endpoint>"
+   dotnet user-secrets set "Ravnur:ApiKey" "<API key>"
+   ```
 
-    set Azure__SubscriptionId=<AMS subscription ID>
-    set Azure__ResourceGroupName=<AMS resource group>
-    set Azure__MediaServicesAccountName=<AMS account name>
-    set=Azure__AadTenantId=<AMS AAD Tenant ID>
-    set=Azure__ClientId=<AMS AAD Client ID>
-    set=Azure__ClientSecret=<AMS AAD Client Secret>
-    ```
+   Environment variables work too, with a double underscore: `Ravnur__ApiKey`, and so on.
 
-    then run the command:
+3. Run it. Without arguments it encodes the bundled `DefaultInput/ForBiggerBlazes.mp4`:
 
-    ```console
-    dotnet run ams <local path or URL of a video/audio file>
-    ```
+   ```console
+   dotnet run
+   dotnet run <local path or URL of a video or audio file>
+   ```
 
-10. Inspect the code to ensure that it shares the same SDK instructions (except for the connection/credentials part). This code is in [VodProvider.cs](VodProvider.cs) file. For example, you can find transform code and change with your settings.
+   For large files, pass a URL: RMS downloads it directly, and the app avoids its own 100-second upload timeout.
 
-    ```csharp
-    var outputs = new MediaTransformOutput[]
+The output looks like this:
+
+![Sample output](../docs/img/demo-app-console-screentshot.png)
+
+A job can wait in the `Queued` state for a few minutes while an encoding node starts. On the shared test environment it can take longer if other jobs are running.
+
+## Play the result
+
+- HLS: [RavPlayer](https://ravplayer.ravnur.com) (also plays the AES-128 stream with the printed token) or the [hls.js demo](https://hlsjs.video-dev.org/demo/)
+- DASH: the [dash.js reference player](https://reference.dashif.org/dash.js/latest/samples/dash-if-reference-player/index.html) or the [Shaka Player demo](https://shaka-player-demo.appspot.com/)
+
+## Code to look at
+
+- [RmsApiKeyCredentials.cs](RmsApiKeyCredentials.cs): exchanges your API key for a token. Copy this class into your own project.
+- [VodProvider.cs](VodProvider.cs): every API call, including the transform definition in `CreateTransformAsync`. Change it to try your own encoding settings.
+
+Connecting the SDK to RMS:
+
+```csharp
+ArmClient armClient = new ArmClient(
+    new RmsApiKeyCredentials(
+        authorityUri: new Uri(_rmsOptions.ApiEndpoint),
+        subscriptionId: _rmsOptions.SubscriptionId,
+        apiKey: _rmsOptions.ApiKey),
+    _rmsOptions.SubscriptionId,
+    new ArmClientOptions
     {
-        new MediaTransformOutput(
-            new StandardEncoderPreset(
-                codecs: new MediaCodecBase[]
-                {
-                    new AacAudio
-                    {
-                        Channels = 2,
-                        SamplingRate = 48000,
-                        Bitrate = 128000,
-                        Profile = AacAudioProfile.AacLc,
-                    },
-                    new H264Video
-                    {
-                        KeyFrameInterval = TimeSpan.FromSeconds(2),
-                        Layers =
-                        {
-                            new H264Layer(bitrate: 3600000)
-                            {
-                                Width = "1280",
-                                Height = "720",
-                                Label = "HD-3600kbps",
-                            },
-                            new H264Layer(bitrate: 1600000)
-                            {
-                                Width = "960",
-                                Height = "540",
-                                Label = "SD-1600kbps",
-                            },
-                            new H264Layer(bitrate: 600000)
-                            {
-                                Width = "640",
-                                Height = "360",
-                                Label = "SD-600kbps",
-                            },
-                        },
-                    },
-                    new JpgImage(start: "25%")
-                    {
-                        Start = "25%",
-                        Step = "25%",
-                        Range = "80%",
-                        Layers =
-                        {
-                            new JpgLayer
-                            {
-                                Width = "50%",
-                                Height = "50%",
-                                Label ="50perc",
-                            },
-                            new JpgLayer
-                            {
-                                Width = "30%",
-                                Height = "30%",
-                                Label ="30perc",
-                            },
-                            new JpgLayer
-                            {
-                                Width = "90%",
-                                Height = "90%",
-                                Label ="90perc",
-                            },
-                        },
-                    },
-                },
-                formats: new MediaFormatBase[]
-                {
-                    new Mp4Format(filenamePattern: "Video-{Basename}-{Label}-{Bitrate}{Extension}"),
-                    new JpgFormat(filenamePattern: "Thumbnail-{Basename}-{Label}-{Index}{Extension}"),
-                })),
-    };
-    ```
+        Environment = new ArmEnvironment(new Uri(_rmsOptions.ApiEndpoint), "test"),
+    });
 
-### AMS to RMS code changes explanation
-
-To repoint the AMS SDK to the RMS instance, you need to create a custom implementation of the TokenCredentials class (see [RmsApiKeyCredentials.cs](https://github.com/Ravnur-Inc/ams-api-replacement-demo-app/blob/main/sdk-azure-resource-manager-demo/RmsApiKeyCredentials.cs)).
-
-This is the code which you need to connect the SDK to AMS:
-
-```csharp
-private MediaServicesAccountResource CreateAmsClient()
-{
-    ArmClient armClient = new ArmClient(new DefaultAzureCredential());
-
-    var mediaServicesAccountIdentifier = MediaServicesAccountResource.CreateResourceIdentifier(
-        _azureOptions!.SubscriptionId,
-        _azureOptions.ResourceGroupName,
-        _azureOptions.MediaServicesAccountName);
-
-    return armClient.GetMediaServicesAccountResource(mediaServicesAccountIdentifier);
-}
-```
-
-This is the code you need to point the SDK to the RMS instance:
-
-```csharp
-private MediaServicesAccountResource CreateRmsClient()
-{
-    ArmClient armClient = new ArmClient(
-        new RmsApiKeyCredentials(
-            authorityUri: new Uri(_rmsOptions.ApiEndpoint),
-            subscriptionId: _rmsOptions.SubscriptionId ?? throw new ConfigurationErrorsException("Rms SubscriptionId is missing"),
-            apiKey: _rmsOptions.ApiKey),
-        _rmsOptions.SubscriptionId,
-        new ArmClientOptions
-        {
-            Environment = new ArmEnvironment(new Uri(_rmsOptions.ApiEndpoint), "test"),
-        });
-
-    var mediaServicesAccountIdentifier = MediaServicesAccountResource.CreateResourceIdentifier(
+var account = armClient.GetMediaServicesAccountResource(
+    MediaServicesAccountResource.CreateResourceIdentifier(
         _rmsOptions.SubscriptionId,
         _rmsOptions.ResourceGroupName,
-        _rmsOptions.MediaServicesAccountName);
-
-    return armClient.GetMediaServicesAccountResource(mediaServicesAccountIdentifier);
-}
+        _rmsOptions.MediaServicesAccountName));
 ```
