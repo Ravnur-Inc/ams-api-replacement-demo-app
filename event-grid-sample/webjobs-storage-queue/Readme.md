@@ -1,46 +1,41 @@
-# Azure web job for listening to RMS events from the Storage Queue
+# Event Grid sample: read RMS job events from a Storage queue
 
-## Pre-requisites
+This console app uses the Azure WebJobs SDK to read RMS job events that an Event Grid subscription delivers to an Azure Storage queue, and prints them. It is one way to consume RMS events; webhooks, Azure Functions and Service Bus work too. See [Event Grid notifications](../../docs/guides/events-and-webhooks.md).
 
-- a created subscription to RMS/AMS Event Grid topic. Learn more [here](../../docs/monitoring.md).
+> [!WARNING]
+> The app removes every message it reads from the queue. Point it at a queue used only for this test.
 
-## Usage
-This sample demonstrates one way to use Event Grid with Storage Queue subscriptions. Please note that this is not the only possible approach for using Event Grid with RMS.
+## Requirements
 
-A Service Bus subscription is incompatible with this application.
->
-> [!Note]
-> WARNING! The start of the application will consume all messages from the specified queue. So use it only for your non-production environment as a Proof of concept.
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- An Azure Storage queue with an Event Grid subscription on your RMS Event Grid topic. Choose **Storage Queues** as the endpoint type; this app does not read Service Bus.
 
-## Set environment variables
+## Run it
 
-It is required to set 2 variables:
+Set two environment variables:
 
-* `AzureWebJobsStorage` - it should contain your storage connection string
-* `JobMonitoringQueueName` - it should contain your storage queue name
+- `AzureWebJobsStorage`: the connection string of the storage account that holds the queue
+- `JobMonitoringQueueName`: the queue name
 
-## Start application
+Then run:
 
 ```console
 dotnet run
 ```
 
-If you want to monitor a specific job, you need to specify arguments:
+To watch one job only:
 
 ```console
 dotnet run <transform name> <job name>
 ```
 
-## Monitor the queue
-The runtime listens for messages in the Storage Queue and prints them:
+Events appear as they arrive:
 
-![example](example.png)
+![Sample output](example.png)
 
-## Stop the application
+Press any key to stop.
 
-Press any key to stop the application. Be aware that all messages from your queue will disappear.
+## Links
 
-## Useful links
-
-* [How to create Event Grid subscriptions](https://learn.microsoft.com/en-us/azure/data-explorer/ingest-data-event-grid-manual)
-* [Azure WebJobs SDK turtorial](https://learn.microsoft.com/en-us/azure/app-service/webjobs-sdk-get-started)
+- [Subscribe to an Event Grid topic](https://learn.microsoft.com/azure/event-grid/custom-event-quickstart-portal#subscribe-to-custom-topic)
+- [Get started with the Azure WebJobs SDK](https://learn.microsoft.com/azure/app-service/webjobs-sdk-get-started)

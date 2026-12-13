@@ -1,10 +1,7 @@
-﻿using Azure.Storage.Blobs;
+using Azure.Storage.Blobs;
 
 using Microsoft.Azure.Management.Media;
 using Microsoft.Azure.Management.Media.Models;
-using Microsoft.IdentityModel.Clients.ActiveDirectory;
-using Microsoft.Rest;
-using Microsoft.Rest.Azure.Authentication;
 
 using VodCreatorApp.Configuration;
 
@@ -19,37 +16,18 @@ namespace VodCreatorApp
         private const string ContentKeyPolicyAes128Name = "RmsTestAes128ContentKeyPolicy";
         private const string StreamingEndpointName = "default";
         private const string LogoMaskLabel = "logoMask";
-        private readonly AzureMediaServicesOptions _azureOptions;
         private readonly RmsOptions _rmsOptions;
 
-        public VodProvider(RmsOptions rmsOptions, AzureMediaServicesOptions? azureOptions)
+        public VodProvider(RmsOptions rmsOptions)
         {
-            _azureOptions = azureOptions;
             _rmsOptions = rmsOptions;
         }
 
-        public async Task CreateVod(string mediaServicesType, string inputFile)
+        public async Task CreateVod(string inputFile)
         {
-            // Create a new instance of the Media Services account
-            AzureMediaServicesClient mediaService;
-            string resourceGroupName;
-            string accountName;
-            if (mediaServicesType == "ams")
-            {
-                mediaService = await CreateAmsClient();
-                resourceGroupName = _azureOptions!.ResourceGroupName;
-                accountName = _azureOptions!.MediaServicesAccountName;
-            }
-            else if (mediaServicesType == "rms")
-            {
-                mediaService = CreateRmsClient();
-                resourceGroupName = _rmsOptions.ResourceGroupName;
-                accountName = _rmsOptions.MediaServicesAccountName;
-            }
-            else
-            {
-                throw new ArgumentException($"Invalid media service type: {mediaServicesType}");
-            }
+            AzureMediaServicesClient mediaService = CreateRmsClient();
+            string resourceGroupName = _rmsOptions.ResourceGroupName;
+            string accountName = _rmsOptions.MediaServicesAccountName;
 
             try
             {
@@ -213,23 +191,6 @@ namespace VodCreatorApp
                 tokenKey.KeyValue,
                 JwsAlgorithm.HS256);
             Console.WriteLine($"Token for encrypted playback (valid for 6hrs): {token}");
-        }
-
-        private async Task<AzureMediaServicesClient> CreateAmsClient()
-        {
-            ClientCredential clientCredential = new ClientCredential(_azureOptions.ClientId, _azureOptions.ClientSecret);
-            ServiceClientCredentials serviceClientCredentials =
-                await ApplicationTokenProvider.LoginSilentAsync(
-                    _azureOptions.AadTenantId,
-                    clientCredential,
-                    ActiveDirectoryServiceSettings.Azure);
-            var client = new HttpClient();
-            client.BaseAddress = new Uri(_azureOptions.ApiEndpoint);
-
-            return new AzureMediaServicesClient(serviceClientCredentials, client, true)
-            {
-                SubscriptionId = _azureOptions!.SubscriptionId
-            };
         }
 
         private AzureMediaServicesClient CreateRmsClient()

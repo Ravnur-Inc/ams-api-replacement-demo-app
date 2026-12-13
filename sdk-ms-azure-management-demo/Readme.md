@@ -1,176 +1,46 @@
-### Configure and run the RMS API Demo Application for the Microsoft.Azure.Management.Media SDK
+# VOD sample for .NET (legacy Microsoft.Azure.Management.Media SDK)
 
-1. Open a command prompt in your working directory
-2. Clone the repo: ```git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git```
-3. Go to app folder ```cd ams-api-replacement-demo-app/sdk-ms-azure-management-demo```
-4. Get your RMS instance credentials using [these instructions](../docs/how-to-get-credentials.md)
-5. To configure the RMS connection, set the following environment variables (if you use the Ravnur RMS POC instance, contact us to get those credentials):
+This sample runs the same upload, encode and stream flow as the [Azure.ResourceManager.Media sample](../sdk-azure-resource-manager-demo), using the older `Microsoft.Azure.Management.Media` SDK. Use it if your code is still on that SDK. Microsoft no longer updates it, so new projects should start with the Azure.ResourceManager.Media sample.
 
-    ```console
-    set Ravnur__SubscriptionId=<RMS account subscription ID>
-    set Ravnur__ResourceGroupName=<RMS account resource group name>
-    set Ravnur__MediaServicesAccountName=<RMS account name>
-    set Ravnur__ApiEndpoint=<RMS instance API endpoint>
-    set Ravnur__ApiKey=<RMS instance API key>
-    ```
+## Requirements
 
-    For Linux/Mac use the "export" command. If it is more convenient for you, you can set corresponding settings in the appsettings.json file. If you prefer using IDE then launchSettings.json file will be more convinient to you.
-6. Build and run the application:
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
 
-    ```console
-    dotnet build
-    dotnet run
-    ```
+## Run it
 
-    If you start the application without any command line arguments, it will encode the default video that is included in the package using the configured RMS instance.<br>
-    However, you probably will want to upload and encode your own videos, so you can specify the video file to encode as a command line argument:
+```console
+git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
+cd ams-api-replacement-demo-app/sdk-ms-azure-management-demo
 
-    ```console
-    dotnet run rms <local path or URL of a video/audio file>
-    ```
+dotnet user-secrets set "Ravnur:SubscriptionId" "<subscription ID>"
+dotnet user-secrets set "Ravnur:ResourceGroupName" "<resource group name>"
+dotnet user-secrets set "Ravnur:MediaServicesAccountName" "<account name>"
+dotnet user-secrets set "Ravnur:ApiEndpoint" "<API endpoint>"
+dotnet user-secrets set "Ravnur:ApiKey" "<API key>"
 
-    If for some reason you need test videos, this link has several: https://gist.github.com/jsturgis/3b19447b304616f18657<br>
-    The app creates simple custom transform which generates: 3 video qualities, 1 audio quality and several thumbnail images.<br>
-    Then it applies to your video and make two streaming locators: 1 - unencrypted HLS/DASH streaming locator with downloads enabled, 2 - AES-128 encrypted HLS streaming locator.
-
-7. The output of the program will look like this:
-    ![image](../docs/img/demo-app-console-screentshot.png)
-
-> [!NOTE]
-> A job can stay in Queued state for two to three minutes if the encoder is starting from a deallocated state.
-> 
-9. Grab a streaming URL and test the playback in a player:
-    https://hlsjs.video-dev.org/demo/ - for HLS
-    https://reference.dashif.org/dash.js/latest/samples/dash-if-reference-player/index.html - for DASH<br>
-    https://strmsdemo.z13.web.core.windows.net/ - Ravnur Media Player (HLS) with option for AES-128 encryption
-
-> [!IMPORTANT]
-> The RMS streaming URLs will not work with the Azure Media Player. It, too, is being retired, and we can't say we're sad to see it go. You will need to replace the AMP with a new player, and ideally you should test the streaming locator with your player of choice.<br>
-10. You can test to ensure that it works with your existing AMS account. To do that login to Azure and set environment variables:
-
-    ```console
-    az login
-
-    set Azure__SubscriptionId=<AMS subscription ID>
-    set Azure__ResourceGroupName=<AMS resource group>
-    set Azure__MediaServicesAccountName=<AMS account name>
-    set=Azure__AadTenantId=<AMS AAD Tenant ID>
-    set=Azure__ClientId=<AMS AAD Client ID>
-    set=Azure__ClientSecret=<AMS AAD Client Secret>
-    ```
-
-    then run command:
-
-    ```console
-    dotnet run ams <local path or URL of a video/audio file>
-    ```
-
-11. Inspect the code to ensure that it shares the same SDK instructions (except for the connection/credentials part). This code is in [VodProvider.cs](VodProvider.cs) file. For example here you can find transform code which you can change to try your own settings.
-
-    ```csharp
-    var outputs = new List<TransformOutput>
-    {
-        new TransformOutput
-        {
-            Preset = new StandardEncoderPreset
-            {
-                Codecs = new List<Codec>
-                {
-                    new AacAudio
-                    {
-                        Channels = 2,
-                        SamplingRate = 48000,
-                        Bitrate = 128000,
-                        Profile = AacAudioProfile.AacLc,
-                    },
-                    new H264Video()
-                    {
-                        KeyFrameInterval = TimeSpan.FromSeconds(2),
-                        Layers = new List<H264Layer>
-                        {
-                            new H264Layer(bitrate: 3600000)
-                            {
-                                Width = "1280",
-                                Height = "720",
-                                Label = "HD-3600kbps",
-                            },
-                            new H264Layer(bitrate: 1600000)
-                            {
-                                Width = "960",
-                                Height = "540",
-                                Label = "SD-1600kbps",
-                            },
-                            new H264Layer(bitrate: 600000)
-                            {
-                                Width = "640",
-                                Height = "360",
-                                Label = "SD-600kbps",
-                            },
-                        },
-                    },
-                    new JpgImage(start: "25%")
-                    {
-                        Start = "25%",
-                        Step = "25%",
-                        Range = "80%",
-                        Layers = new List<JpgLayer>
-                        {
-                            new JpgLayer
-                            {
-                                Width = "50%",
-                                Height = "50%",
-                            },
-                        },
-                    },
-                },
-                Formats = new List<Format>
-                {
-                    new Mp4Format(filenamePattern: "Video-{Basename}-{Label}-{Bitrate}{Extension}"),
-                    new JpgFormat(filenamePattern: "Thumbnail-{Basename}-{Index}{Extension}"),
-                },
-            },
-        }
-    };
-    ```
-
-### AMS to RMS code changes explanation
-
-To repoint the AMS SDK to the RMS instance, you need to create a custom implementation of the ServiceClientCredentials class (see [RmsApiKeyCredentials.cs](RmsApiKeyTokenCredentials.cs)).
-
-This is the code you need to connect the SDK to AMS::
-
-```csharp
-private async Task<AzureMediaServicesClient> CreateAmsClient()
-{
-    ClientCredential clientCredential = new ClientCredential(_azureOptions.ClientId, _azureOptions.ClientSecret);
-    ServiceClientCredentials serviceClientCredentials =
-        await ApplicationTokenProvider.LoginSilentAsync(
-            _azureOptions.AadTenantId,
-            clientCredential,
-            ActiveDirectoryServiceSettings.Azure);
-    var client = new HttpClient();
-    client.BaseAddress = new Uri(_azureOptions.ApiEndpoint);
-
-    return new AzureMediaServicesClient(serviceClientCredentials, client, true)
-    {
-        SubscriptionId = _azureOptions!.SubscriptionId
-    };
-}
+dotnet run
+dotnet run <local path or URL of a video or audio file>
 ```
 
-This is the code you need to point the SDK to the RMS instance:
+Environment variables (`Ravnur__ApiKey`, and so on) work too. The app prints a clear HLS/DASH URL, an AES-128 HLS URL and its playback token. Play them in [RavPlayer](https://ravplayer.ravnur.com) or the [hls.js demo](https://hlsjs.video-dev.org/demo/).
+
+## Connecting this SDK to RMS
+
+This SDK takes a `ServiceClientCredentials` object. [RmsApiKeyCredentials.cs](RmsApiKeyCredentials.cs) implements one: it exchanges your API key for a token, adds it to each request and sends the request to your RMS endpoint. Copy it into your project and create the client like this:
 
 ```csharp
-private AzureMediaServicesClient CreateRmsClient()
-{
-    var serviceClientCredentials = new RmsApiKeyCredentials(
-        new Uri(_rmsOptions.ApiEndpoint),
-        _rmsOptions.SubscriptionId,
-        _rmsOptions.ApiKey);
+var credentials = new RmsApiKeyCredentials(
+    new Uri("<API endpoint>"),
+    "<subscription ID>",
+    "<API key>");
 
-    return new AzureMediaServicesClient(serviceClientCredentials, new HttpClient(), true)
-    {
-        SubscriptionId = _rmsOptions!.SubscriptionId
-    };
-}
+var client = new AzureMediaServicesClient(credentials, new HttpClient(), true)
+{
+    SubscriptionId = "<subscription ID>"
+};
+
+// Pass your RMS resource group and account name to each call, as with AMS.
 ```
+
+All other calls are in [VodProvider.cs](VodProvider.cs).

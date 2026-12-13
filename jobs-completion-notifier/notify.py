@@ -54,15 +54,15 @@ SERVICE_BUS_QUEUE_NAME = os.getenv("SERVICE_BUS_QUEUE_NAME")
 
 # Check required environment variables
 required_env_vars = [
-    ("SUBSCRIPTION_ID", SUBSCRIPTION_ID),
-    ("RESOURCE_GROUP_NAME", RESOURCE_GROUP_NAME),
-    ("ACCOUNT_NAME", ACCOUNT_NAME),
-    ("RMS_AUTHORITY_URI", RMS_ENDPOINT_URI),
-    ("RMS_API_KEY", RMS_API_KEY)
+    ("AZURE_SUBSCRIPTION_ID", SUBSCRIPTION_ID),
+    ("AZURE_RESOURCE_GROUP", RESOURCE_GROUP_NAME),
+    ("RAVNUR_MEDIA_SERVICES_ACCOUNT_NAME", ACCOUNT_NAME),
+    ("RAVNUR_API_ENDPOINT", RMS_ENDPOINT_URI),
+    ("RAVNUR_API_KEY", RMS_API_KEY)
 ]
 
-if any(value is None for _, value in required_env_vars):
-    missing_vars = [name for name, value in required_env_vars if value is None]
+if any(not value for _, value in required_env_vars):
+    missing_vars = [name for name, value in required_env_vars if not value]
     logger.error(f"Missing required environment variables: {', '.join(missing_vars)}")
     logger.error("Please set them in your environment or in a .env file")
     sys.exit(1)

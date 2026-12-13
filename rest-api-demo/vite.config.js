@@ -30,13 +30,41 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  // Answer the token request on the dev server itself, so the RMS API key stays in .env on your
+  // machine and is never sent to (or bundled into) the browser. The browser posts an empty body to
+  // /rms-api/auth/token; this middleware adds the subscription ID and API key and forwards it.
+  const rmsAuth = {
+    name: 'rms-auth',
+    configureServer(server) { server.middlewares.use(authMiddleware) },
+    configurePreviewServer(server) { server.middlewares.use(authMiddleware) },
+  }
+
+  async function authMiddleware(req, res, next) {
+    if (req.method !== 'POST' || !req.url?.startsWith('/rms-api/auth/token')) return next()
+    try {
+      const response = await fetch(`${env.RMS_API_TARGET.replace(/\/$/, '')}/auth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscriptionId: env.VITE_AZURE_SUBSCRIPTION_ID, apiKey: env.RMS_API_KEY }),
+      })
+      res.statusCode = response.status
+      res.setHeader('Content-Type', response.headers.get('content-type') ?? 'text/plain')
+      res.end(await response.text())
+    } catch (err) {
+      console.error(`[rms-auth] token request failed — ${err.message}`)
+      res.statusCode = 502
+      res.end(`Token request failed: ${err.message}`)
+    }
+  }
+
   return {
+    plugins: [rmsAuth],
     build: {
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),
-          upload: resolve(__dirname, 'src/pages/upload.html'),
-          live: resolve(__dirname, 'src/pages/live.html'),
+          upload: resolve(__dirname, 'src/pages/upload/index.html'),
+          live: resolve(__dirname, 'src/pages/live/index.html'),
         },
       },
     },

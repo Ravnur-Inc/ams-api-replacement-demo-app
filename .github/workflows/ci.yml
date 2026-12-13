@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - sdk-azure-resource-manager-demo/VodCreatorApp.csproj
+          - sdk-ms-azure-management-demo/VodCreatorApp.csproj
+          - rms-live-demo-app/rms-live-demo-app/rms-live-demo-app.csproj
+          - event-grid-sample/webjobs-storage-queue/webjobs-storage-queue.csproj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build ${{ matrix.project }} --configuration Release
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Node.js sample
+        working-directory: node-js-demo
+        run: |
+          npm ci
+          node --check app.js && node --check VodProvider.js && node --check RmsApiKeyCredentials.js
+      - name: REST sample
+        working-directory: rest-api-demo
+        run: |
+          npm ci
+          npx vite build
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: jobs-completion-notifier
+        run: |
+          pip install -r requirements.txt
+          python -m py_compile notify.py RmsApiKeyCredentials.py
+
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links in Markdown
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments --exclude-path docs/archive './**/*.md'
+          fail: true

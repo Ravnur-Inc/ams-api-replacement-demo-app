@@ -6,6 +6,15 @@ namespace VodCreatorApp
 {
     public class RmsApiKeyCredentials : ServiceClientCredentials
     {
+        private static readonly HttpClient HttpClient = new HttpClient();
+
+        // JWT segments are base64url-encoded (RFC 7515): map '-' and '_' back and restore padding.
+        private static string Base64UrlToBase64(string value)
+        {
+            string base64 = value.Replace('-', '+').Replace('_', '/');
+            return base64.PadRight(4 * ((base64.Length + 3) / 4), '=');
+        }
+
         private readonly Uri _apiEndpoint;
         private readonly Uri _authorityUri;
         private readonly string? _subscriptionId;
@@ -34,7 +43,7 @@ namespace VodCreatorApp
                 };
 
                 var authContent = new StringContent(JsonConvert.SerializeObject(tokenRequest), Encoding.UTF8, "application/json");
-                var authResponse = await new HttpClient().PostAsync(_authorityUri, authContent, cancellationToken);
+                var authResponse = await HttpClient.PostAsync(_authorityUri, authContent, cancellationToken);
 
                 authResponse.EnsureSuccessStatusCode();
 
@@ -42,7 +51,7 @@ namespace VodCreatorApp
 
                 string tokenDataPart = _token[(_token.IndexOf('.') + 1)..];
                 tokenDataPart = tokenDataPart[..tokenDataPart.IndexOf('.')];
-                string tokenDataStr = Encoding.UTF8.GetString(Convert.FromBase64String(tokenDataPart.PadRight(4 * ((tokenDataPart.Length + 3) / 4), '=')));
+                string tokenDataStr = Encoding.UTF8.GetString(Convert.FromBase64String(Base64UrlToBase64(tokenDataPart)));
 
                 dynamic tokenData = JsonConvert.DeserializeObject<dynamic>(tokenDataStr);
 

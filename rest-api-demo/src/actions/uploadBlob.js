@@ -1,99 +1,29 @@
-import { ensureHeader, toIsoNoMs, hmacSha256Base64, log } from "../utils.js";
-import { buildHeaders } from "../utils.js";
+import { ensureHeader, log, buildHeaders } from "../utils.js";
+import { listContainerSas } from "./assets.js";
 
 let abortController = null;
 
 /**
- * Builds a Service SAS for a specific blob (signed with Account Key)
- * @param {Object} options - The options for the blob service SAS
- * @param {string} options.accountName - The name of the storage account
- * @param {string} options.containerName - The name of the asset
- * @param {string} options.blobName - The name of the blob
- * @param {string} options.permissions - The permissions for the blob
- * @param {number} options.expiryMinutes - The expiry time in minutes
- * @param {string} options.protocol - The protocol for the blob
- * @param {string} options.version - The version of the blob
- * @param {number} options.startSkewMinutes - The start skew time in minutes
- * @returns {Promise<string>} The blob service SAS
-*/
-export async function buildBlobServiceSas({
-  accountName,
-  containerName,
-  blobName,
-  permissions = "cw", // create + write for PUT Blob
-  expiryMinutes = 60,
-  protocol = "https",
-  version = "2021-12-02",
-  startSkewMinutes = 5,
-}) {
-  const now = new Date();
-  const st = new Date(now.getTime() - startSkewMinutes * 60 * 1000);
-  const se = new Date(now.getTime() + expiryMinutes * 60 * 1000);
-  const stStr = toIsoNoMs(st);
-  const seStr = toIsoNoMs(se);
-
-  // Canonicalized resource per Azure docs
-  // For blob: /blob/{account}/{container}/{blob}
-  const canonicalizedResource = `/blob/${accountName}/${containerName}/${blobName}`;
-
-  // Service SAS string-to-sign (Blob) — fields in exact order
-  // sp\nst\nse\ncr\nsi\nsip\nspr\nsv\nsr\nsnapshot\nsecpolicy\nrscc\nrscd\nrsce\nrscl\nrsct
-  const sr = "b"; // resource: blob
-  const stringToSign = [
-    permissions,
-    stStr,
-    seStr,
-    canonicalizedResource,
-    "", // signedIdentifier (si)
-    "", // signedIP (sip)
-    protocol,
-    version,
-    sr,
-    "", // snapshot time
-    "", // encryption scope
-    "", // rscc
-    "", // rscd
-    "", // rsce
-    "", // rscl
-    "", // rsct
-  ].join("\n");
-
-  const sig = await hmacSha256Base64(import.meta.env.VITE_STORAGE_ACCOUNT_KEY, stringToSign);
-  const params = new URLSearchParams({
-    sv: version,
-    spr: protocol,
-    sr,
-    sp: permissions,
-    st: stStr,
-    se: seStr,
-    sig: sig, // will be URL-encoded by URLSearchParams
-  });
-  return params.toString();
-}
-
-/**
- * Uploads a blob to the storage account
+ * Uploads a file into an asset's container.
+ * RMS issues a time-limited SAS URL for the container (listContainerSas), so no storage account key
+ * is needed in the browser.
  * @param {File} file - The file to upload
- * @param {string} containerName - The name of the asset
+ * @param {string} assetName - The name of the asset
+ * @param {string} token - Authentication token
  * @returns {Promise<void>}
  */
-export async function uploadBlob(file, containerName) {
-  const accountName = import.meta.env.VITE_STORAGE_ACCOUNT_NAME;
-  const blobName = file.name; // use file name as blob name
-  const sas = await buildBlobServiceSas({
-    accountName: accountName,
-    containerName: containerName,
-    blobName,
-    permissions: "cw", // create + write
-    expiryMinutes: 60,
-    protocol: "https",
-    version: "2021-12-02",
-  });
-  const encodedBlobName = encodeURIComponent(blobName);
-  const BLOB_PUT_URL = `https://${accountName}.blob.core.windows.net/${containerName}/${encodedBlobName}?${sas}`;
+export async function uploadBlob(file, assetName, token) {
+  const containerSasUrl = await listContainerSas(assetName, token);
+  if (!containerSasUrl) {
+    log("Upload skipped: RMS did not return a container SAS URL");
+    return;
+  }
+
+  // Insert the blob name between the container path and the SAS query string.
+  const urlObj = new URL(containerSasUrl);
+  urlObj.pathname = `${urlObj.pathname.replace(/\/$/, "")}/${encodeURIComponent(file.name)}`;
 
   try {
-    const urlObj = new URL(BLOB_PUT_URL);
     const headers = buildHeaders(file);
     await upload(urlObj, file, headers);
     log("Upload completed");

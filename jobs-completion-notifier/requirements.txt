@@ -4,3 +4,4 @@ azure-servicebus
 azure-eventgrid
 python-dotenv
 aiohttp
+requests

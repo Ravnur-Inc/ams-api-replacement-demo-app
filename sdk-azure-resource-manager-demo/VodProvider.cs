@@ -1,6 +1,5 @@
 using System.Configuration;
 using Azure;
-using Azure.Identity;
 using Azure.ResourceManager;
 using Azure.ResourceManager.Media;
 using Azure.ResourceManager.Media.Models;
@@ -16,31 +15,16 @@ namespace VodCreatorApp
         private const string ContentKeyPolicyAes128Name = "RmsTestAes128ContentKeyPolicy";
         private const string StreamingEndpointName = "default";
         private const string LogoMaskLabel = "logoMask";
-        private readonly AzureOptions? _azureOptions;
         private readonly RmsOptions _rmsOptions;
 
-        public VodProvider(RmsOptions rmsOptions, AzureOptions? azureOptions)
+        public VodProvider(RmsOptions rmsOptions)
         {
-            _azureOptions = azureOptions;
             _rmsOptions = rmsOptions;
         }
 
-        public async Task CreateVod(string mediaServicesType, string inputFile)
+        public async Task CreateVod(string inputFile)
         {
-            // Create a new instance of the Media Services account
-            MediaServicesAccountResource mediaService;
-            if (mediaServicesType == "ams")
-            {
-                mediaService = CreateAmsClient();
-            }
-            else if (mediaServicesType == "rms")
-            {
-                mediaService = CreateRmsClient();
-            }
-            else
-            {
-                throw new ArgumentException($"Invalid media service type: {mediaServicesType}");
-            }
+            MediaServicesAccountResource mediaService = CreateRmsClient();
 
             await CreateTransformAsync(mediaService, TransformName);
             await Run(mediaService, inputFile);
@@ -204,18 +188,6 @@ namespace VodCreatorApp
                 tokenKey.KeyValue,
                 JwsAlgorithm.HS256);
             Console.WriteLine($"Token for encrypted playback (valid for 6hrs): {token}");
-        }
-
-        private MediaServicesAccountResource CreateAmsClient()
-        {
-            ArmClient armClient = new ArmClient(new DefaultAzureCredential());
-
-            var mediaServicesAccountIdentifier = MediaServicesAccountResource.CreateResourceIdentifier(
-                _azureOptions!.SubscriptionId,
-                _azureOptions.ResourceGroupName,
-                _azureOptions.MediaServicesAccountName);
-
-            return armClient.GetMediaServicesAccountResource(mediaServicesAccountIdentifier);
         }
 
         private MediaServicesAccountResource CreateRmsClient()

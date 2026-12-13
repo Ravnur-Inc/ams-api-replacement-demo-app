@@ -4,7 +4,6 @@ const { setLogLevel } = require("@azure/logger");
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const fs = require('fs');
-const fetch = require('node-fetch');
 const RmsApiKeyCredentials = require('./RmsApiKeyCredentials');
 
 // Uncomment the line below to enable verbose logging if needed
@@ -121,13 +120,11 @@ class VodProvider {
     const streamingUrls = [];
 
     for (const path of paths) {
-      const url = `${streamingEndpoint.hostName}/${path}`;
-      streamingUrls.push(url);
+      streamingUrls.push(this.buildStreamingUrl(streamingEndpoint.hostName, path));
     }
 
     for (const path of downloadPaths) {
-      const url = `${streamingEndpoint.hostName}/${path}`;
-      downloadUrls.push(url);
+      downloadUrls.push(this.buildStreamingUrl(streamingEndpoint.hostName, path));
     }
 
     console.log('The following URLs are available for adaptive streaming:');
@@ -137,6 +134,12 @@ class VodProvider {
     downloadUrls.forEach(url => console.log(url));
 
     return streamingEndpoint;
+  }
+
+  // The endpoint host name has no scheme and locator paths start with '/',
+  // so join them into a full https URL that a player can open directly.
+  buildStreamingUrl(hostName, path) {
+    return `https://${hostName}/${path.replace(/^\/+/, '')}`;
   }
 
   async createAES128StreamingLocator(mediaService, outputAsset, locatorName, contentKeyPolicyName, streamingEndpoint) {
@@ -186,8 +189,7 @@ class VodProvider {
     const aes128StreamingUrls = [];
 
     for (const path of aes128Paths) {
-      const url = `${streamingEndpoint.hostName}/${path}`;
-      aes128StreamingUrls.push(url);
+      aes128StreamingUrls.push(this.buildStreamingUrl(streamingEndpoint.hostName, path));
     }
 
     console.log('The following URLs are available for adaptive streaming with AES-128 encryption:');
@@ -222,7 +224,7 @@ class VodProvider {
         if (!response.ok) {
           throw new Error(`Failed to download file: ${response.statusText}`);
         }
-        const buffer = await response.buffer();
+        const buffer = Buffer.from(await response.arrayBuffer());
         fs.writeFileSync(path, buffer);
         console.log(`File downloaded and saved to ${path}`);
 

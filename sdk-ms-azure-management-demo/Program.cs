@@ -1,15 +1,19 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using VodCreatorApp;
 using VodCreatorApp.Configuration;
 
 public partial class Program
 {
+    private const string DefaultInputFile = "DefaultInput/ForBiggerBlazes.mp4";
+
     static async Task Main(string[] args)
     {
         try
         {
-            string platform = args.Length > 0 ? args[0].ToLower() : "rms";
-            string inputFile = args.Length > 1 ? args[1] : "DefaultInput/ForBiggerBlazes.mp4";
+            // Usage: dotnet run [local path or URL of a video/audio file]
+            // A leading "rms" argument is accepted for compatibility with older instructions.
+            var arguments = args.SkipWhile(a => a.Equals("rms", StringComparison.OrdinalIgnoreCase)).ToArray();
+            string inputFile = arguments.Length > 0 ? arguments[0] : DefaultInputFile;
 
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
@@ -19,7 +23,6 @@ public partial class Program
 
             IConfiguration config = builder.Build();
 
-            var azureOptions = config.GetSection("Azure").Get<AzureMediaServicesOptions>();
             var rmsOptions = config.GetSection("Ravnur").Get<RmsOptions>();
 
             if (rmsOptions is null)
@@ -28,17 +31,10 @@ public partial class Program
                 return;
             }
 
-            if (azureOptions is null && platform == "azure")
-            {
-                Console.WriteLine("Azure section is missing from appsettings.json");
-                return;
-            }
+            Console.WriteLine($"Creating VOD from {inputFile} with Ravnur Media Services (Microsoft.Azure.Management.Media SDK)");
 
-            Console.WriteLine($"Creating VOD from {inputFile} for {platform} platform");
-
-            //var vodProvider = new VodProvider(rmsOptions, azureOptions);
-            var vodProvider = new VodProvider(rmsOptions, azureOptions);
-            await vodProvider.CreateVod(platform, inputFile);
+            var vodProvider = new VodProvider(rmsOptions);
+            await vodProvider.CreateVod(inputFile);
         }
         catch (Exception ex)
         {
@@ -48,4 +44,3 @@ public partial class Program
         Console.ReadKey();
     }
 }
-

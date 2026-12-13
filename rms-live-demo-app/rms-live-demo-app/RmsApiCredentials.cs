@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 using Azure.Core;
 using Newtonsoft.Json;
@@ -7,6 +7,15 @@ namespace rms_live_demo_app
 {
     public class RmsApiKeyCredentials : TokenCredential
     {
+        private static readonly HttpClient HttpClient = new HttpClient();
+
+        // JWT segments are base64url-encoded (RFC 7515): map '-' and '_' back and restore padding.
+        private static string Base64UrlToBase64(string value)
+        {
+            string base64 = value.Replace('-', '+').Replace('_', '/');
+            return base64.PadRight(4 * ((base64.Length + 3) / 4), '=');
+        }
+
         private readonly Uri _authorityUri;
         private readonly string? _subscriptionId;
         private readonly string? _apiKey;
@@ -34,8 +43,6 @@ namespace rms_live_demo_app
 
         private async ValueTask<AccessToken> GetAccessToken(TokenRequestContext requestContext, CancellationToken cancellationToken)
         {
-            using HttpClient httpClient = new HttpClient();
-
             var tokenRequest = new GetTokenRequest
             {
                 SubscriptionId = _subscriptionId,
@@ -43,7 +50,7 @@ namespace rms_live_demo_app
             };
 
             var authContent = new StringContent(JsonConvert.SerializeObject(tokenRequest), Encoding.UTF8, "application/json");
-            HttpResponseMessage authResponse = await httpClient.PostAsync(_authorityUri, authContent, cancellationToken);
+            HttpResponseMessage authResponse = await HttpClient.PostAsync(_authorityUri, authContent, cancellationToken);
 
             authResponse.EnsureSuccessStatusCode();
 
@@ -51,7 +58,7 @@ namespace rms_live_demo_app
 
             string tokenDataPart = _token[(_token.IndexOf('.') + 1)..];
             tokenDataPart = tokenDataPart[..tokenDataPart.IndexOf('.')];
-            string tokenDataStr = Encoding.UTF8.GetString(Convert.FromBase64String(tokenDataPart.PadRight(4 * ((tokenDataPart.Length + 3) / 4), '=')));
+            string tokenDataStr = Encoding.UTF8.GetString(Convert.FromBase64String(Base64UrlToBase64(tokenDataPart)));
 
             dynamic tokenData = JsonConvert.DeserializeObject<dynamic>(tokenDataStr);
 

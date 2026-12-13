@@ -1,19 +1,19 @@
 # RMS REST API Demo
 
-This is a comprehensive JavaScript application demonstrating the capabilities of **Ravnur Media Services** (RMS) REST API. The demo includes two main workflows: **video upload & processing** and **live streaming events**.
+This browser app calls the **Ravnur Media Services** (RMS) REST API directly, with no SDK. It covers two workflows: **video upload and processing**, and **live events** on the v1 live API. New live streaming projects should use the [v2 live streaming API](../docs/guides/live-streaming.md).
 
 ---
 
 ## Features
 
-### 🎥 **Upload & Processing**
+### Upload and processing
 - Upload video files to RMS
 - Create encoding transforms
 - Process media with jobs
 - Generate streaming URLs
 - Built-in HLS video player
 
-### 📡 **Live Streaming**
+### Live streaming (v1 live API)
 - Create live streaming events, or reuse an existing one
 - Support for multiple ingest protocols (RTMP, SRT, RTSP)
 - Multiple encoding options (Passthrough, 720p, 1080p)
@@ -24,53 +24,56 @@ This is a comprehensive JavaScript application demonstrating the capabilities of
 
 ---
 
-## ⚠️ Important Notes
+## Important notes
 
-This is a **demo application for local testing purposes only**. It demonstrates how to work with the RMS API for both VOD (video-on-demand) and live streaming workflows.
+This is a **local demo**. Run it with `npm run dev` on your own machine; don't deploy it as a website.
 
-### CORS Handling
-Calling a real RMS server directly from the browser would normally trigger **CORS (Cross-Origin Resource Sharing) errors**. To avoid this, the Vite dev server proxies all RMS API calls: the browser talks only to its own origin (`http://localhost:5173/rms-api/…`), and the dev server forwards those requests to the real RMS endpoint server-side, where CORS does not apply.
+### How the demo keeps your API key out of the browser
 
-**What this means for you:**
-- No browser workarounds are needed — run the app in a normal browser with web security enabled.
-- Set `RMS_API_TARGET` in your `.env` to your RMS endpoint (see below). Leave `VITE_RAVNUR_API_ENDPOINT` as the local proxy prefix `/rms-api/`.
-- The proxy runs only for `npm run dev` / `npm run preview`, which is all this local demo needs.
+The Vite dev server sits between the browser and RMS:
+
+- **Token requests** (`/rms-api/auth/token`) are answered by the dev server itself. It adds your subscription ID and API key from `.env` and forwards the request to RMS, so the key never reaches the browser or the built JavaScript.
+- **All other API calls** go through the dev server's proxy to your RMS endpoint, so the browser only talks to its own origin and CORS never applies.
+- **Uploads** use a time-limited SAS URL that RMS issues for the asset's container (`listContainerSas`), so no storage account key is needed.
+
+In your own web app, do the same: exchange the API key for a token on your server, and give the browser only short-lived tokens and SAS URLs.
 
 ---
 
 ## Setup
 
-### 1. Environment Configuration
+### 1. Environment configuration
 
-Create a `.env` file in the root directory with your RMS credentials:
+Copy `.env.example` to `.env` and fill it in with values from the API Credentials tab of the RMS Console:
 
 ```env
-# Azure Storage
-VITE_STORAGE_ACCOUNT_NAME       # Your Azure Storage account name
-VITE_STORAGE_ACCOUNT_KEY        # Your Azure Storage account key
+# Server-side only (never sent to the browser)
+RMS_API_TARGET=https://your-rms-api-endpoint   # real RMS API endpoint, no trailing slash
+RMS_API_KEY=                                    # RMS API key
 
-# RMS
-VITE_AZURE_SUBSCRIPTION_ID      # Azure subscription ID
-VITE_AZURE_RESOURCE_GROUP       # Azure resource group
-VITE_RAVNUR_MEDIA_SERVICES_ACCOUNT_NAME  # RMS account name
-VITE_RAVNUR_API_ENDPOINT        # Local proxy prefix — leave as /rms-api/
-RMS_API_TARGET                  # Real RMS API endpoint the dev-server proxy forwards to (no trailing slash)
-VITE_RAVNUR_API_KEY             # RMS API key
+# Read by the browser (no secrets)
+VITE_RAVNUR_API_ENDPOINT=/rms-api/              # local proxy prefix; leave as is
+VITE_AZURE_SUBSCRIPTION_ID=
+VITE_AZURE_RESOURCE_GROUP=
+VITE_RAVNUR_MEDIA_SERVICES_ACCOUNT_NAME=
+VITE_STORAGE_ACCOUNT_NAME=                      # optional; empty = the account's primary storage
 ```
 
 ### 2. Installation
+
+Requires Node.js 18 or later.
 
 ```bash
 npm install
 ```
 
-### 3. Run the Application
+### 3. Run the application
 
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:5173`
+The application opens at `http://localhost:5173`.
 
 ---
 
@@ -169,5 +172,5 @@ Errors are unaffected by this setting: a failed or timed-out operation always re
 
 ## Documentation Links
 
-- [RMS API Documentation](https://docs.ravnur.com/)
+- [RMS API reference](../docs/api-reference.md)
 - [Live Streaming Implementation Details](src/pages/live/README.md) - a step-by-step walkthrough of what happens after you click "Create" or pick an existing event (resource setup, encoder connection, status polling, playback, cleanup). Worth a read before your first live test, so you know what to expect at each stage instead of guessing from the UI.
