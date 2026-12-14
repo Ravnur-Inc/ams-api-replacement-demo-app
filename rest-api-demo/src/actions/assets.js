@@ -1,4 +1,4 @@
-// DOCUMENTATION: https://docs.ravnur.com/hc/en-us/articles/22396926975506-Asset-Create-Or-Update
+// DOCUMENTATION: https://docs.ravnur.com/rms/api-reference/azure/assets/create-or-update-an-asset
 
 import { log } from "../utils";
 
