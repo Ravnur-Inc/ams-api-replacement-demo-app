@@ -1,6 +1,6 @@
 # RMS REST API Demo
 
-This browser app calls the **Ravnur Media Services** (RMS) REST API directly, with no SDK. It covers two workflows: **video upload and processing**, and **live events** on the v1 live API. New live streaming projects should use the [v2 live streaming API](../docs/guides/live-streaming.md).
+This browser app calls the **Ravnur Media Services** (RMS) REST API directly, with no SDK. It covers two workflows: **video upload and processing**, and **live events** on the v1 live API. New live streaming projects should use the [v2 live streaming API](https://docs.ravnur.com/rms/guides/live/run-a-live-event-with-api-v2).
 
 ---
 
@@ -172,5 +172,7 @@ Errors are unaffected by this setting: a failed or timed-out operation always re
 
 ## Documentation Links
 
-- [RMS API reference](../docs/api-reference.md)
+- [RMS API reference](https://docs.ravnur.com/rms/api-reference/basics/overview)
+- [Authentication](https://docs.ravnur.com/rms/api-reference/basics/authentication)
+- [Long-running operations](https://docs.ravnur.com/rms/api-reference/basics/long-running-operations)
 - [Live Streaming Implementation Details](src/pages/live/README.md) - a step-by-step walkthrough of what happens after you click "Create" or pick an existing event (resource setup, encoder connection, status polling, playback, cleanup). Worth a read before your first live test, so you know what to expect at each stage instead of guessing from the UI.

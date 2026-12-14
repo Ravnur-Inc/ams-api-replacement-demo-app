@@ -3,7 +3,7 @@
 This console app creates an RMS live event, streams a local video file into it with FFmpeg, and prints playback URLs. It uses the v1 live API through the `Azure.ResourceManager.Media` SDK.
 
 > [!NOTE]
-> New live streaming projects should use the **v2 live streaming API**, which has more features and is simpler to use. See [Live streaming](../docs/guides/live-streaming.md).
+> New live streaming projects should use the **v2 live streaming API**, which has more features and is simpler to use. See [Run a live event with API v2](https://docs.ravnur.com/rms/guides/live/run-a-live-event-with-api-v2).
 
 You choose:
 
@@ -15,15 +15,15 @@ You choose:
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - FFmpeg on your `PATH` (`brew install ffmpeg`, `choco install ffmpeg`, `apt install ffmpeg`, or a build from [ffmpeg.org](https://ffmpeg.org/download.html)). Check with `ffmpeg -version`.
-- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
+- RMS connection values: see [Get access and an API key](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key)
 
 ## Run it
 
 1. Clone the repo and open the project folder:
 
    ```console
-   git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
-   cd ams-api-replacement-demo-app/rms-live-demo-app/rms-live-demo-app
+   git clone https://github.com/Ravnur-Inc/ravnur-media-services-samples.git
+   cd ravnur-media-services-samples/rms-live-demo-app/rms-live-demo-app
    ```
 
 2. Set your connection values:
@@ -69,3 +69,9 @@ Play HLS in [RavPlayer](https://ravplayer.ravnur.com) or the [hls.js demo](https
 - **Live captions.** A `LiveEventTranscription` with a language code on the live event adds a WebVTT caption track. Because the app reuses events by name, it updates the transcription setting on a reused event when your answer differs from last time.
 
 Start and stop are long-running operations; `WaitUntil.Completed` makes the SDK wait until they finish.
+
+## Related docs
+
+- [Run a live event with the Azure-compatible API](https://docs.ravnur.com/rms/guides/live/run-a-live-event-with-the-azure-compatible-api)
+- [Add AI live captions](https://docs.ravnur.com/rms/guides/live/add-ai-live-captions)
+- [Run a live event with API v2](https://docs.ravnur.com/rms/guides/live/run-a-live-event-with-api-v2)

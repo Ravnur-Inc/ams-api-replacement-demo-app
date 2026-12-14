@@ -7,14 +7,14 @@ Use it to replay notifications your system missed, for example after an event su
 ## Requirements
 
 - Python 3.11 or later
-- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
+- RMS connection values: see [Get access and an API key](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key)
 - Either an Event Grid topic with its access key, or a Service Bus queue that your Azure sign-in can send to (the script uses `DefaultAzureCredential`, so sign in with `az login` first)
 
 ## Set up
 
 ```bash
-git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
-cd ams-api-replacement-demo-app/jobs-completion-notifier
+git clone https://github.com/Ravnur-Inc/ravnur-media-services-samples.git
+cd ravnur-media-services-samples/jobs-completion-notifier
 pip install -r requirements.txt
 cp .env.example .env
 ```
@@ -48,3 +48,8 @@ Then run:
 python notify.py              # reads jobs.csv
 python notify.py my-jobs.csv  # reads another file
 ```
+
+## Related docs
+
+- [Event Grid event types](https://docs.ravnur.com/rms/api-reference/basics/event-grid-event-types)
+- [React to job events with Event Grid](https://docs.ravnur.com/rms/guides/automate/react-to-job-events-with-event-grid)
