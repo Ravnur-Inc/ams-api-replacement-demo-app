@@ -1,3 +1,5 @@
 # This page has moved
 
-See [Storage accounts](guides/storage-accounts.md#1-find-the-rms-managed-identity).
+Ravnur Media Services documentation is at [docs.ravnur.com](https://docs.ravnur.com). This topic is now covered by:
+
+- [Connect your own storage account](https://docs.ravnur.com/rms/guides/upload/connect-your-own-storage-account)

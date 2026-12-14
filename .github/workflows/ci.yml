@@ -64,5 +64,5 @@ jobs:
       - name: Check links in Markdown
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress --include-fragments --exclude-path docs/archive './**/*.md'
+          args: --offline --no-progress --include-fragments './**/*.md'
           fail: true
