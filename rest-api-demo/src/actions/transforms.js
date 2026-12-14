@@ -1,4 +1,4 @@
-// DOCUMENTATION: https://docs.ravnur.com/hc/en-us/articles/23559436093458-Transform-Create-or-Update
+// DOCUMENTATION: https://docs.ravnur.com/rms/api-reference/azure/transforms/create-or-update-a-transform
 
 import { log } from "../utils";
 

@@ -1,4 +1,4 @@
-// DOCUMENTATION: https://docs.ravnur.com/hc/en-us/articles/22708675713938-Job-Create
+// DOCUMENTATION: https://docs.ravnur.com/rms/api-reference/azure/jobs/create-a-job
 
 import { log } from "../utils";
 

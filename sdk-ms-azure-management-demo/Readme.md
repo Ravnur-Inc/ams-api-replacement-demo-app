@@ -5,13 +5,13 @@ This sample runs the same upload, encode and stream flow as the [Azure.ResourceM
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
+- RMS connection values: see [Get access and an API key](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key)
 
 ## Run it
 
 ```console
-git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
-cd ams-api-replacement-demo-app/sdk-ms-azure-management-demo
+git clone https://github.com/Ravnur-Inc/ravnur-media-services-samples.git
+cd ravnur-media-services-samples/sdk-ms-azure-management-demo
 
 dotnet user-secrets set "Ravnur:SubscriptionId" "<subscription ID>"
 dotnet user-secrets set "Ravnur:ResourceGroupName" "<resource group name>"
@@ -44,3 +44,9 @@ var client = new AzureMediaServicesClient(credentials, new HttpClient(), true)
 ```
 
 All other calls are in [VodProvider.cs](VodProvider.cs).
+
+## Related docs
+
+- [Use your Azure SDK code with RMS](https://docs.ravnur.com/rms/get-started/use-your-azure-sdk-code)
+- [Encode a video with a transform and a job](https://docs.ravnur.com/rms/guides/encode/encode-a-video-with-a-transform-and-a-job)
+- [Encrypt video with AES-128](https://docs.ravnur.com/rms/guides/protect/encrypt-video-with-aes-128)

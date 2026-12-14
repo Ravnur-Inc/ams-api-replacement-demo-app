@@ -1,4 +1,4 @@
-// DOCUMENTATION: https://docs.ravnur.com/hc/en-us/articles/23118414092306-Streaming-locator-Create
+// DOCUMENTATION: https://docs.ravnur.com/rms/api-reference/azure/streaming-locators/create-a-streaming-locator
 
 import { log } from "../utils";
 

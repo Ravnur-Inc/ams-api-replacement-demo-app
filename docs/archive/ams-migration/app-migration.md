@@ -1,5 +1,5 @@
 > [!WARNING]
-> **Archived.** This guide describes moving a live Azure Media Services account to RMS in 2024. AMS was retired on 30 June 2024 and its accounts have been deleted, so the AMS-side steps no longer work. For current guidance see [Coming from AMS](../../coming-from-ams.md).
+> **Archived.** This guide describes moving a live Azure Media Services account to RMS in 2024. AMS was retired on 30 June 2024 and its accounts have been deleted, so the AMS-side steps no longer work. For current guidance see [Migrate from Azure Media Services](https://docs.ravnur.com/rms/deploy/migrate-from-azure-media-services) on docs.ravnur.com.
 
 # Complete guide of Migration to RMS
 
@@ -9,7 +9,7 @@
 
 ✅ You have a Microsoft account with access to an Azure Tenant where the RMS instance is deployed.
 
-✅ You obtained RMS connection credentials, [learn more](../../getting-started.md).
+✅ You obtained RMS connection credentials, [learn more](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key).
 
 > [!Note]
 > Consider the following scenarios before starting:
@@ -22,7 +22,7 @@
 
 ## 1. Register Your AMS Storage(s) in RMS
 
-You can find [here](../../guides/storage-accounts.md) how to register a custom storage account with RMS.
+You can find [here](https://docs.ravnur.com/rms/guides/upload/connect-your-own-storage-account) how to register a custom storage account with RMS.
 
 > [!Note]
 > Before migrating, it is essential to include all storage accounts associated with your AMS account in the RMS Console. If any storage accounts are not listed, the migration process will not initiate. Additionally, ensure that each storage account has
@@ -114,7 +114,7 @@ Please proceed with the remaining steps to fully complete the procedure.
 
 ## Optional: Change Event Grid Subscriptions
 
-RMS produces the same Event Grid events schema as AMS. Use [these instructions](../../guides/events-and-webhooks.md) to change your current Event Grid subscriptions to listen to RMS events instead.
+RMS produces the same Event Grid events schema as AMS. Use [these instructions](https://docs.ravnur.com/rms/guides/automate/react-to-job-events-with-event-grid) to change your current Event Grid subscriptions to listen to RMS events instead.
 
 > [!NOTE]
 > For this, your RMS instance should be deployed in the same subscription as your current AMS account.
@@ -138,14 +138,14 @@ There are two ways to use a new domain:
 1. Create a separate CDN endpoint that is pointed to the RMS streaming endpoint. It is the preferred option.
 2. Reuse your existing CDN endpoint (which you use for AMS account) and map your custom domain to that endpoint.
    [Here](https://learn.microsoft.com/en-us/azure/cdn/cdn-map-content-to-custom-domain) Microsoft gives instructions on how to do this. After that, your CDN endpoint should look like this:
-   ![CDN before RMS migration](../../img/cdn-before-rms-migration.png)
+   ![CDN before RMS migration](img/cdn-before-rms-migration.png)
   > [!Note]
 > The second option makes releasing updates more difficult therefore, it is not recommended. There could be downtime after switching from AMS to RMS and purging the CDN cache. It's recommended to set up and test a separate CDN endpoint first, and then switch all video links to it.
 
 ### Option 1: Create a separate CDN endpoint that uses RMS as the origin (recommended)
 
 1. Create an endpoint specifying your RMS streaming domain as the origin (it matches the RMS API endpoint domain)
-   ![Create CDN endpoint](../../img/cdn-create.png)
+   ![Create CDN endpoint](img/cdn-create.png)
 2. Wait for the origin change to propagate in the CDN. This can take a while. To ensure that the new origin is available, you can check the URL in a browser: "https://{your custom CDN domain}/console".
 3. Then. To complete migration you just need to:
    * Repoint your application to use RMS API instead of AMS
@@ -159,8 +159,8 @@ If for some reason you want to reuse the existing CDN endpoint (you have some co
    After this step, your application will create all new videos in RMS instead of AMS, but their links will not work from CDN until the next step is completed.
 2. Change your CDN origin
    * Navigate to your AMS Streaming Endpoint CDN profile
-   * Select the endpoint routed to your AMS endpoint. ![Ams endpoint location](../../img/cdn-update-1.png)
-   * Change the origin to your RMS streaming domain (it matches the RMS API endpoint domain). ![Change CDN origin](../../img/cdn-update-2.png)
+   * Select the endpoint routed to your AMS endpoint. ![Ams endpoint location](img/cdn-update-1.png)
+   * Change the origin to your RMS streaming domain (it matches the RMS API endpoint domain). ![Change CDN origin](img/cdn-update-2.png)
    * Wait for the origin change to propagate in the CDN. This can take a while. To ensure that the new origin is available, you can check the URL in a browser: "https://{your custom CDN domain}/console".
 3. Purge your CDN cache.
    Your CDN contains cached AMS manifests with AMS segments URLs. And if some of the segments are not in the cache it will go to RMS which does not recognize such URLs. That's why please purge your CDN cache to ensure that all your VODs are correctly streamed.
@@ -171,10 +171,10 @@ If for some reason you want to reuse the existing CDN endpoint (you have some co
 
 You need to complete this step in any case: whether you selected Option 1 or Option 2.
 1. Go to RMS Console -> Manage -> Streaming Endpoints.
-   ![RMS Console endpoints](../../img/endpoints-console-origin.PNG)
+   ![RMS Console endpoints](img/endpoints-console-origin.PNG)
 2. Remember the host name of your RMS streaming endpoint, as you will need to use it as the new origin for your CDN
 3. In the "Host Name" text box, specify your CDN domain name (for AMS, it's the AMS streaming endpoint hostname), and then click "Save"
-   ![Change endpoint host name](../../img/endpoints-console-changed.PNG)
+   ![Change endpoint host name](img/endpoints-console-changed.PNG)
    
   > [!Note]
 > Without completing this step, your application may generate streaming links with the RMS origin domain instead of your CDN domain. The reason is that RMS API returns it to your application as a streaming endpoint hostname.

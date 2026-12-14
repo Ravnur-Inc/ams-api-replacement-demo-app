@@ -1,5 +1,5 @@
 > [!WARNING]
-> **Archived.** This guide describes moving a live Azure Media Services account to RMS in 2024. AMS was retired on 30 June 2024 and its accounts have been deleted, so the AMS-side steps no longer work. For current guidance see [Coming from AMS](../../coming-from-ams.md).
+> **Archived.** This guide describes moving a live Azure Media Services account to RMS in 2024. AMS was retired on 30 June 2024 and its accounts have been deleted, so the AMS-side steps no longer work. For current guidance see [Migrate from Azure Media Services](https://docs.ravnur.com/rms/deploy/migrate-from-azure-media-services) on docs.ravnur.com.
 
 # Post-migration checklist
 
@@ -10,7 +10,7 @@ On this page, you can find the migration checklist explaining what has been prep
 
 The Azure Media Services (AMS) storage accounts are registered in the RMS system by following this step:
 
-1.  [Register Your AMS Storage Account(s) in RMS](../../guides/storage-accounts.md) ✅
+1.  [Register Your AMS Storage Account(s) in RMS](https://docs.ravnur.com/rms/guides/upload/connect-your-own-storage-account) ✅
     
 
 All RMS compatibility code changes are done:
@@ -46,7 +46,7 @@ For additional context, you may refer to the instructions:
 
 [HLS Proxy service for AES encrypted HLS stream for RMS](https://github.com/Ravnur-Inc/hls-proxy-aes-service)
 
-*   **DRM configurations to protect your media content across different platforms and devices.** Navigate to “[How to configure and test the DRM feature](../../guides/content-protection.md)” to learn more.
+*   **DRM configurations to protect your media content across different platforms and devices.** Navigate to “[How to configure and test the DRM feature](https://docs.ravnur.com/rms/guides/protect/encrypt-video-with-aes-128)” to learn more.
     
 *   **Encrypted AMS V2 assets decryption**
     
@@ -79,12 +79,12 @@ Ensure that the application can perform its tasks with RMS after the previous [U
 > [!NOTE]
 > If no videos/data were updated since the AMS metadata migration (the service was on freeze), there is no need for this step.
 
-1.  Access the migration panel in the [RMS Console](../../getting-started.md) and press the “Data migration" button.
+1.  Access the migration panel in the [RMS Console](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key) and press the “Data migration" button.
     
 2.  Press the "Sync Latest Changes" button to migrate recent changes made since the previous migration run.
     
 
-![screenshot](../../img/rms-console.png)
+![screenshot](img/rms-console.png)
 
  It triggers the migration process to synchronize any new items from the source Azure Media Services (AMS) account since the previous migration run. This ensures that any additions made to the source AMS account after the last migration are captured and migrated to the destination RMS account.
 

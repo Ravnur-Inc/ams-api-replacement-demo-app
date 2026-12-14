@@ -5,15 +5,15 @@ This app uploads a video to RMS, encodes it, and prints streaming URLs, using th
 ## Requirements
 
 - Node.js 18 or later
-- RMS connection values: see [Getting started](../docs/getting-started.md#2-find-your-connection-values)
+- RMS connection values: see [Get access and an API key](https://docs.ravnur.com/rms/get-started/get-access-and-an-api-key)
 
 ## Run it
 
 1. Clone the repo, open this folder and install dependencies:
 
    ```console
-   git clone https://github.com/Ravnur-Inc/ams-api-replacement-demo-app.git
-   cd ams-api-replacement-demo-app/node-js-demo
+   git clone https://github.com/Ravnur-Inc/ravnur-media-services-samples.git
+   cd ravnur-media-services-samples/node-js-demo
    npm install
    ```
 
@@ -36,7 +36,7 @@ This app uploads a video to RMS, encodes it, and prints streaming URLs, using th
 
 The output looks like this:
 
-![Sample output](../docs/img/demo-node-app-console-screentshot.png)
+![Sample output](console-output.png)
 
 A job can wait in the `Queued` state for a few minutes while an encoding node starts.
 
@@ -57,3 +57,10 @@ const RmsApiKeyCredentials = require('./RmsApiKeyCredentials');
 const credentials = new RmsApiKeyCredentials(apiEndpoint, subscriptionId, apiKey);
 const client = new AzureMediaServices(credentials, subscriptionId, { endpoint: apiEndpoint });
 ```
+
+## Related docs
+
+- [Use your Azure SDK code with RMS](https://docs.ravnur.com/rms/get-started/use-your-azure-sdk-code)
+- [Encode a video with a transform and a job](https://docs.ravnur.com/rms/guides/encode/encode-a-video-with-a-transform-and-a-job)
+- [Encrypt video with AES-128](https://docs.ravnur.com/rms/guides/protect/encrypt-video-with-aes-128)
+- [Play streams with Ravnur Player](https://docs.ravnur.com/rms/guides/publish/play-streams-with-ravnur-player)

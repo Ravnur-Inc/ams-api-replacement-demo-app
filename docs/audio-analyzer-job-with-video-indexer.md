@@ -1,3 +1,5 @@
 # This page has moved
 
-See [Captions and Video Indexer](guides/captions-and-ai.md).
+Ravnur Media Services documentation is at [docs.ravnur.com](https://docs.ravnur.com). This topic is now covered by:
+
+- [Generate captions with Azure AI Video Indexer](https://docs.ravnur.com/rms/guides/captions/generate-captions-with-azure-ai-video-indexer)

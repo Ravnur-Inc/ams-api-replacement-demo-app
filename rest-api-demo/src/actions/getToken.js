@@ -1,4 +1,4 @@
-// DOCUMENTATION: https://docs.ravnur.com/hc/en-us/articles/20199019452690-RMS-API-Authentication
+// DOCUMENTATION: https://docs.ravnur.com/rms/api-reference/azure/authentication/get-an-access-token
 
 import { log } from "../utils";
 
